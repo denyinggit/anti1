@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>대학원 연구·프로젝트 플래너 | GradPlan</title>
+  <style>
+    /* ==========================================================
+       CSS Variables & Global Reset
+       ========================================================== */
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #4f46e5;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+      --border-focus: #3b82f6;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #06b6d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================
+       Header Layout
+       ========================================================== */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stats-summary {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--bg);
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--text-sub);
+    }
+
+    .stat-badge {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* ==========================================================
+       Main Application Layout
+       ========================================================== */
+    .app-main {
+      max-width: 1280px;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem;
+      flex: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .app-main {
+        grid-template-columns: 1fr;
+        margin: 1rem auto;
+        gap: 1.25rem;
+      }
+    }
+
+    /* ==========================================================
+       Form Panel (Sticky on Desktop)
+       ========================================================== */
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 80px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-panel:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-header {
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .edit-mode-badge {
+      display: none;
+      font-size: 0.72rem;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 0.2rem 0.5rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      border: 1px solid #fde68a;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-label span.req {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .form-label small {
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: var(--bg);
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      background-color: var(--surface);
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .todo-list-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .todo-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .todo-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--text-sub);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Range slider with live display */
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: var(--bg);
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .slider-container input[type="range"] {
+      flex: 1;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #cbd5e1;
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-container input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      transition: transform 0.1s;
+    }
+
+    .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .progress-val-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-width: 45px;
+      text-align: right;
+      color: var(--primary);
+    }
+
+    /* Action Buttons */
+    .form-actions {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-text {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 0.3rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .btn-text:hover {
+      background: var(--surface-hover);
+      color: var(--text-main);
+    }
+
+    /* ==========================================================
+       Cards Section & Control Bar
+       ========================================================== */
+    .cards-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .toolbar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-wrapper {
+      position: relative;
+      min-width: 180px;
+    }
+
+    .search-input {
+      padding: 0.45rem 0.75rem 0.45rem 2rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      background: var(--bg);
+      outline: none;
+      width: 100%;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .filter-select {
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      background: var(--bg);
+      color: var(--text-sub);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ==========================================================
+       Card Grid & Card Component
+       ========================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      overflow: hidden;
+    }
+
+    .plan-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+      border-color: #cbd5e1;
+    }
+
+    .plan-card.completed {
+      border-color: #a7f3d0;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    }
+
+    .plan-card.is-dday-urgent {
+      border-left: 4px solid var(--danger);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .badges-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .field-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+
+    .dday-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .dday-urgent {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .dday-soon {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .dday-normal {
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+
+    .dday-done {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .dday-past {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-options {
+      display: flex;
+      gap: 0.2rem;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-main);
+    }
+
+    .icon-btn.delete:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.35;
+      word-break: keep-all;
+      margin-top: 0.25rem;
+    }
+
+    .card-goal-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 0.6rem 0.8rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.83rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .card-goal-box strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 0.15rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* Tasks / To-do list */
+    .card-tasks {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .tasks-header {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+      padding: 0.2rem 0;
+    }
+
+    .task-item input[type="checkbox"] {
+      margin-top: 0.2rem;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .task-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Progress & Dates Section */
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .progress-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--info));
+      border-radius: 9999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-bar-fill.complete {
+      background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    .progress-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      min-width: 35px;
+      text-align: right;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .meta-date {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .empty-icon {
+      width: 54px;
+      height: 54px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.25rem;
+    }
+
+    .empty-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .empty-desc {
+      font-size: 0.85rem;
+      max-width: 360px;
+      line-height: 1.45;
+    }
+
+    /* ==========================================================
+       Toast Notification
+       ========================================================== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: white;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Field color tags generator */
+    .tag-ai { background: #e0e7ff; color: #4338ca; border-color: #c7d2fe; }
+    .tag-bio { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .tag-eng { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+    .tag-hum { background: #f3e8ff; color: #7e22ce; border-color: #e9d5ff; }
+    .tag-sci { background: #cffafe; color: #0e7490; border-color: #a5f3fc; }
+    .tag-default { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">
+          <!-- Graduation Cap / Research Icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">연구·프로젝트 계획 플래너</div>
+          <div class="brand-subtitle">Graduate Research Project Planner</div>
+        </div>
+      </div>
+
+      <div class="stats-summary" id="statsBar">
+        <div class="stat-item">
+          <span>전체 연구:</span>
+          <span class="stat-badge" id="totalCount">0</span>
+        </div>
+        <div class="stat-item">
+          <span>진행중:</span>
+          <span class="stat-badge" style="color: var(--accent);" id="activeCount">0</span>
+        </div>
+        <div class="stat-item">
+          <span>평균 달성률:</span>
+          <span class="stat-badge" style="color: var(--success);" id="avgProgress">0%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    
+    <!-- LEFT: Input Form -->
+    <aside class="form-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          <span id="formTitleText">새 연구 계획 작성</span>
+        </h2>
+        <span class="edit-mode-badge" id="editBadge">수정 중</span>
+      </div>
+
+      <form id="projectForm">
+        <input type="hidden" id="editId" value="">
+
+        <!-- 1. 프로젝트 제목 -->
+        <div class="form-group">
+          <label class="form-label" for="projectTitle">
+            프로젝트 제목 <span class="req">*</span>
+          </label>
+          <input 
+            type="text" 
+            id="projectTitle" 
+            class="form-input" 
+            placeholder="예: 멀티모달 LLM 경량화 및 추론 최적화" 
+            required
+            autocomplete="off"
+          >
+        </div>
+
+        <!-- 2. 전공 분야 -->
+        <div class="form-group">
+          <label class="form-label" for="researchField">
+            전공 분야 <span class="req">*</span>
+          </label>
+          <select id="researchField" class="form-select" required>
+            <option value="" disabled selected>전공 분야를 선택하세요</option>
+            <option value="인공지능 / 전산">인공지능 / 소프트웨어 / 전산</option>
+            <option value="생명과학 / 의약">생명과학 / 바이오 / 의약학</option>
+            <option value="전자 / 기계 / 공학">전자·전기 / 기계 / 신소재공학</option>
+            <option value="자연과학 / 기초">수학 / 물리학 / 화학 (자연과학)</option>
+            <option value="인문 / 사회 / 경영">인문학 / 사회과학 / 경영·경제</option>
+            <option value="융합 / 기타">융합연구 / 기타 분야</option>
+          </select>
+        </div>
+
+        <!-- 3. 연구 목표 -->
+        <div class="form-group">
+          <label class="form-label" for="projectGoal">
+            연구 목표 <span class="req">*</span>
+          </label>
+          <textarea 
+            id="projectGoal" 
+            class="form-textarea" 
+            rows="3" 
+            placeholder="핵심 가설 및 달성하고자 하는 구체적 목표를 적어주세요." 
+            required
+          ></textarea>
+        </div>
+
+        <!-- 4. 해야 할 일 (최대 3개) -->
+        <div class="form-group">
+          <label class="form-label">
+            해야 할 일 <small>(최대 3개)</small>
+          </label>
+          <div class="todo-list-inputs">
+            <div class="todo-input-row">
+              <span class="todo-num">1</span>
+              <input type="text" id="todo1" class="form-input" placeholder="1단계: 선행 논문 15편 서베이" autocomplete="off">
+            </div>
+            <div class="todo-input-row">
+              <span class="todo-num">2</span>
+              <input type="text" id="todo2" class="form-input" placeholder="2단계: 데이터셋 전처리 및 벤치마크 구축" autocomplete="off">
+            </div>
+            <div class="todo-input-row">
+              <span class="todo-num">3</span>
+              <input type="text" id="todo3" class="form-input" placeholder="3단계: 비교 실험 및 결과 분석 논문 초안 작성" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. 완료 예정일 -->
+        <div class="form-group">
+          <label class="form-label" for="targetDate">
+            완료 예정일 <span class="req">*</span>
+          </label>
+          <input type="date" id="targetDate" class="form-input" required>
+        </div>
+
+        <!-- 6. 현재 진행률 -->
+        <div class="form-group">
+          <label class="form-label" for="progressRange">
+            현재 진행률
+          </label>
+          <div class="slider-container">
+            <input type="range" id="progressRange" min="0" max="100" value="20" step="5">
+            <span class="progress-val-badge" id="progressLabel">20%</span>
+          </div>
+        </div>
+
+        <!-- Form Buttons -->
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span id="submitBtnText">카드 만들기</span>
+          </button>
+          
+          <button type="button" class="btn btn-secondary" id="resetBtn" title="입력창을 비웁니다">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            초기화
+          </button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- RIGHT: Cards & Dashboard View -->
+    <section class="cards-section">
+      <!-- Toolbar -->
+      <div class="toolbar-card">
+        <div class="toolbar-left">
+          <!-- Search input -->
+          <div class="search-wrapper">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="제목/목표 검색...">
+          </div>
+
+          <!-- Field Filter -->
+          <select id="fieldFilter" class="filter-select">
+            <option value="ALL">전체 전공 분야</option>
+            <option value="인공지능 / 전산">인공지능 / 전산</option>
+            <option value="생명과학 / 의약">생명과학 / 의약</option>
+            <option value="전자 / 기계 / 공학">전자 / 기계 / 공학</option>
+            <option value="자연과학 / 기초">자연과학 / 기초</option>
+            <option value="인문 / 사회 / 경영">인문 / 사회 / 경영</option>
+            <option value="융합 / 기타">융합 / 기타</option>
+          </select>
+
+          <!-- Sort Filter -->
+          <select id="sortFilter" class="filter-select">
+            <option value="dateAsc">완료일 가까운 순 (D-Day)</option>
+            <option value="dateDesc">완료일 먼 순</option>
+            <option value="progressDesc">진행률 높은 순</option>
+            <option value="progressAsc">진행률 낮은 순</option>
+            <option value="latest">최근 등록순</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <button class="btn-text" id="sampleDataBtn" title="예시 카드들을 불러옵니다">
+            💡 예시 데이터 불러오기
+          </button>
+        </div>
+      </div>
+
+      <!-- Card Grid Container -->
+      <div class="cards-grid" id="cardsGrid">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>대학원생 연구·프로젝트 계획 플래너 &copy; 2026. 모든 데이터는 브라우저(로컬)에 안전하게 자동 저장됩니다.</p>
+  </footer>
+
+  <!-- Toast Element -->
+  <div class="toast" id="toast">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span id="toastMsg">메시지</span>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    /* ==========================================================
+       State Management & LocalStorage
+       ========================================================== */
+    const STORAGE_KEY = 'grad_research_cards_v1';
+    let projects = [];
+
+    // Form Elements
+    const form = document.getElementById('projectForm');
+    const editIdInput = document.getElementById('editId');
+    const titleInput = document.getElementById('projectTitle');
+    const fieldSelect = document.getElementById('researchField');
+    const goalInput = document.getElementById('projectGoal');
+    const todo1Input = document.getElementById('todo1');
+    const todo2Input = document.getElementById('todo2');
+    const todo3Input = document.getElementById('todo3');
+    const targetDateInput = document.getElementById('targetDate');
+    const progressRange = document.getElementById('progressRange');
+    const progressLabel = document.getElementById('progressLabel');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const formTitleText = document.getElementById('formTitleText');
+    const editBadge = document.getElementById('editBadge');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Controls Elements
+    const cardsGrid = document.getElementById('cardsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const fieldFilter = document.getElementById('fieldFilter');
+    const sortFilter = document.getElementById('sortFilter');
+    const sampleDataBtn = document.getElementById('sampleDataBtn');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+
+    // Summary Elements
+    const totalCountEl = document.getElementById('totalCount');
+    const activeCountEl = document.getElementById('activeCount');
+    const avgProgressEl = document.getElementById('avgProgress');
+
+    /* ==========================================================
+       Initial Load & Sample Data
+       ========================================================== */
+    function init() {
+      // Set today's minimum or default date for input
+      const today = new Date();
+      const defaultDate = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days later
+      targetDateInput.value = formatDateToISO(defaultDate);
+
+      // Load data
+      loadFromStorage();
+
+      if (projects.length === 0) {
+        // Load default graduate research samples
+        loadSampleData(false);
+      } else {
+        render();
+      }
+
+      setupEventListeners();
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        projects = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        console.error('Failed to parse localStorage data', e);
+        projects = [];
+      }
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+      render();
+    }
+
+    /* ==========================================================
+       Sample Data for Graduate Students
+       ========================================================== */
+    function loadSampleData(showToastAlert = true) {
+      const today = new Date();
+      const addDays = (d) => {
+        const target = new Date(today);
+        target.setDate(today.getDate() + d);
+        return formatDateToISO(target);
+      };
+
+      projects = [
+        {
+          id: 'sample-1',
+          title: '초소형 온디바이스 AI 모델을 위한 가중치 양자화 및 지식 증류 기법',
+          field: '인공지능 / 전산',
+          goal: 'FP16 대비 모델 크기를 70% 압축하면서도 Top-1 정확도 하락폭을 1.2% 이내로 방어하는 통합 경량화 파이프라인 개발',
+          todos: [
+            { text: '최신 CVPR/NeurIPS 양자화 관련 서베이 논문 정리', done: true },
+            { text: 'PyTorch 기반 4-bit/8-bit 혼합 정밀도 훈련 코드 작성', done: true },
+            { text: 'Edge 기기(Jetson Orin) 벤치마크 측정 및 학술대회 투고', done: false }
+          ],
+          targetDate: addDays(14),
+          progress: 65,
+          createdAt: Date.now() - 50000
+        },
+        {
+          id: 'sample-2',
+          title: 'CRISPR 기반 표적 유전자 전달을 위한 지질 나노입자(LNP) 제형 최적화',
+          field: '생명과학 / 의약',
+          goal: '간세포 외 타겟 조직으로의 전달 효율을 기존 대비 35% 이상 개선하고 세포 독성을 최소화하는 지질 조성비 확립',
+          todos: [
+            { text: '미세유체(Microfluidics) 시스템을 활용한 나노입자 합성', done: true },
+            { text: 'In-vitro 세포 생존율 및 세포 흡수 효율(FACS) 측정', done: false },
+            { text: '마우스 동물 실험 프로토콜 심의(IACUC) 승인 신청', done: false }
+          ],
+          targetDate: addDays(45),
+          progress: 30,
+          createdAt: Date.now() - 30000
+        },
+        {
+          id: 'sample-3',
+          title: '차세대 전고체 배터리용 고체전해질 계면 안정성 향상 연구',
+          field: '전자 / 기계 / 공학',
+          goal: '황화물계 고체전해질과 리튬 음극 계면의 부반응을 억제하여 500회 충방전 후 용량 유지율 85% 이상 달성',
+          todos: [
+            { text: '원자층 증착법(ALD)을 이용한 계면 나노 보호막 코팅', done: false },
+            { text: '임피던스 분광법(EIS) 및 주사전자현미경(SEM) 계면 분석', done: false },
+            { text: '중간 보고서 작성 및 지도교수님 미팅 준비', done: false }
+          ],
+          targetDate: addDays(5),
+          progress: 80,
+          createdAt: Date.now() - 10000
+        }
+      ];
+
+      saveToStorage();
+      if (showToastAlert) {
+        showToast('🎓 대학원생 예시 연구 데이터가 로드되었습니다.');
+      }
+    }
+
+    /* ==========================================================
+       Event Listeners
+       ========================================================== */
+    function setupEventListeners() {
+      // Range slider live feedback
+      progressRange.addEventListener('input', (e) => {
+        progressLabel.textContent = `${e.target.value}%`;
+      });
+
+      // Form Submit (Create or Edit)
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveProject();
+      });
+
+      // Reset Button
+      resetBtn.addEventListener('click', () => {
+        resetForm();
+        showToast('입력 폼이 초기화되었습니다.');
+      });
+
+      // Search & Filter
+      searchInput.addEventListener('input', renderCards);
+      fieldFilter.addEventListener('change', renderCards);
+      sortFilter.addEventListener('change', renderCards);
+
+      // Sample Data Button
+      sampleDataBtn.addEventListener('click', () => {
+        if (confirm('예시 데이터를 다시 불러오시겠습니까? (기존 카드는 덮어쓰여집니다)')) {
+          loadSampleData(true);
+        }
+      });
+    }
+
+    /* ==========================================================
+       Form Handling: Save / Reset / Edit
+       ========================================================== */
+    function saveProject() {
+      const editId = editIdInput.value.trim();
+      const title = titleInput.value.trim();
+      const field = fieldSelect.value;
+      const goal = goalInput.value.trim();
+      const targetDate = targetDateInput.value;
+      const progress = parseInt(progressRange.value, 10);
+
+      // Collect todos (max 3)
+      const rawTodos = [
+        todo1Input.value.trim(),
+        todo2Input.value.trim(),
+        todo3Input.value.trim()
+      ].filter(t => t.length > 0);
+
+      if (!title || !field || !goal || !targetDate) {
+        alert('필수 입력 항목(*표시)을 모두 작성해주세요.');
+        return;
+      }
+
+      if (editId) {
+        // Edit existing project
+        const idx = projects.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          // Preserve existing todo check status if text is similar
+          const prevTodos = projects[idx].todos || [];
+          const updatedTodos = rawTodos.map((text, i) => {
+            const matchedPrev = prevTodos[i];
+            return {
+              text: text,
+              done: (matchedPrev && matchedPrev.text === text) ? matchedPrev.done : false
+            };
+          });
+
+          projects[idx] = {
+            ...projects[idx],
+            title,
+            field,
+            goal,
+            todos: updatedTodos,
+            targetDate,
+            progress
+          };
+          showToast('✏️ 연구 계획 카드가 수정되었습니다.');
+        }
+      } else {
+        // Create new project
+        const newProject = {
+          id: 'proj_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+          title,
+          field,
+          goal,
+          todos: rawTodos.map(t => ({ text: t, done: false })),
+          targetDate,
+          progress,
+          createdAt: Date.now()
+        };
+        projects.unshift(newProject);
+        showToast('🎉 새로운 연구 계획 카드가 추가되었습니다!');
+      }
+
+      saveToStorage();
+      resetForm();
+    }
+
+    function editProject(id) {
+      const p = projects.find(item => item.id === id);
+      if (!p) return;
+
+      editIdInput.value = p.id;
+      titleInput.value = p.title;
+      fieldSelect.value = p.field;
+      goalInput.value = p.goal;
+      targetDateInput.value = p.targetDate;
+      progressRange.value = p.progress;
+      progressLabel.textContent = `${p.progress}%`;
+
+      // Fill todos
+      todo1Input.value = p.todos && p.todos[0] ? p.todos[0].text : '';
+      todo2Input.value = p.todos && p.todos[1] ? p.todos[1].text : '';
+      todo3Input.value = p.todos && p.todos[2] ? p.todos[2].text : '';
+
+      // UI state for edit mode
+      formTitleText.textContent = '연구 계획 수정하기';
+      submitBtnText.textContent = '수정 완료';
+      editBadge.style.display = 'inline-block';
+
+      // Scroll smoothly to form on mobile
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      titleInput.focus();
+    }
+
+    function deleteProject(id) {
+      if (!confirm('이 연구 계획 카드를 정말 삭제하시겠습니까?')) return;
+      projects = projects.filter(p => p.id !== id);
+      saveToStorage();
+      showToast('연구 카드가 삭제되었습니다.');
+      
+      // If was editing this one, reset
+      if (editIdInput.value === id) {
+        resetForm();
+      }
+    }
+
+    function toggleTodoStatus(projectId, todoIndex) {
+      const project = projects.find(p => p.id === projectId);
+      if (!project || !project.todos[todoIndex]) return;
+
+      project.todos[todoIndex].done = !project.todos[todoIndex].done;
+
+      // Auto update progress based on todos if user wants
+      const totalTodos = project.todos.length;
+      if (totalTodos > 0) {
+        const doneCount = project.todos.filter(t => t.done).length;
+        if (doneCount === totalTodos && project.progress < 100) {
+          project.progress = 100;
+        }
+      }
+
+      saveToStorage();
+    }
+
+    function resetForm() {
+      form.reset();
+      editIdInput.value = '';
+      progressRange.value = 20;
+      progressLabel.textContent = '20%';
+      
+      const today = new Date();
+      const defaultDate = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+      targetDateInput.value = formatDateToISO(defaultDate);
+
+      formTitleText.textContent = '새 연구 계획 작성';
+      submitBtnText.textContent = '카드 만들기';
+      editBadge.style.display = 'none';
+    }
+
+    /* ==========================================================
+       Rendering & Calculations
+       ========================================================== */
+    function render() {
+      renderStats();
+      renderCards();
+    }
+
+    function renderStats() {
+      const total = projects.length;
+      const active = projects.filter(p => p.progress < 100).length;
+      const avg = total === 0 ? 0 : Math.round(projects.reduce((acc, cur) => acc + cur.progress, 0) / total);
+
+      totalCountEl.textContent = `${total}건`;
+      activeCountEl.textContent = `${active}건`;
+      avgProgressEl.textContent = `${avg}%`;
+    }
+
+    function renderCards() {
+      const query = searchInput.value.toLowerCase().trim();
+      const selectedField = fieldFilter.value;
+      const sortBy = sortFilter.value;
+
+      // Filter
+      let filtered = projects.filter(p => {
+        const matchQuery = p.title.toLowerCase().includes(query) || p.goal.toLowerCase().includes(query);
+        const matchField = selectedField === 'ALL' || p.field === selectedField;
+        return matchQuery && matchField;
+      });
+
+      // Sort
+      filtered.sort((a, b) => {
+        if (sortBy === 'dateAsc') {
+          return new Date(a.targetDate) - new Date(b.targetDate);
+        } else if (sortBy === 'dateDesc') {
+          return new Date(b.targetDate) - new Date(a.targetDate);
+        } else if (sortBy === 'progressDesc') {
+          return b.progress - a.progress;
+        } else if (sortBy === 'progressAsc') {
+          return a.progress - b.progress;
+        } else if (sortBy === 'latest') {
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        }
+        return 0;
+      });
+
+      if (filtered.length === 0) {
+        cardsGrid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <div class="empty-title">표시할 연구 카드가 없습니다</div>
+            <p class="empty-desc">
+              ${query || selectedField !== 'ALL' 
+                ? '검색 또는 필터 조건에 맞는 연구 카드가 없습니다.' 
+                : '좌측 입력창에서 새로운 연구·프로젝트 계획을 작성하고 카드를 등록해보세요!'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      cardsGrid.innerHTML = filtered.map(project => createCardHTML(project)).join('');
+    }
+
+    function createCardHTML(p) {
+      const ddayInfo = calculateDday(p.targetDate);
+      const isComplete = p.progress === 100;
+      const fieldTagClass = getFieldTagClass(p.field);
+
+      const todosHTML = (p.todos && p.todos.length > 0) ? `
+        <div class="card-tasks">
+          <div class="tasks-header">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            해야 할 일 (${p.todos.filter(t => t.done).length}/${p.todos.length})
+          </div>
+          ${p.todos.map((todo, idx) => `
+            <label class="task-item ${todo.done ? 'done' : ''}" onclick="toggleTodoStatus('${p.id}', ${idx})">
+              <input type="checkbox" ${todo.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleTodoStatus('${p.id}', ${idx})">
+              <span>${escapeHTML(todo.text)}</span>
+            </label>
+          `).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <article class="plan-card ${isComplete ? 'completed' : ''} ${ddayInfo.isUrgent && !isComplete ? 'is-dday-urgent' : ''}" id="card-${p.id}">
+          <!-- Top section -->
+          <div>
+            <div class="card-top">
+              <div class="badges-group">
+                <span class="field-tag ${fieldTagClass}">${escapeHTML(p.field)}</span>
+                <span class="dday-badge ${ddayInfo.badgeClass}">
+                  ${ddayInfo.text}
+                </span>
+              </div>
+
+              <!-- Options (Edit/Delete) -->
+              <div class="card-options">
+                <button class="icon-btn" onclick="editProject('${p.id}')" title="카드 수정">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button class="icon-btn delete" onclick="deleteProject('${p.id}')" title="카드 삭제">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <h3 class="card-title">${escapeHTML(p.title)}</h3>
+          </div>
+
+          <!-- Goal Box -->
+          <div class="card-goal-box">
+            <strong>Research Goal</strong>
+            ${escapeHTML(p.goal)}
+          </div>
+
+          <!-- Tasks -->
+          ${todosHTML}
+
+          <!-- Footer & Progress -->
+          <div class="card-footer">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill ${isComplete ? 'complete' : ''}" style="width: ${p.progress}%"></div>
+              </div>
+              <span class="progress-text">${p.progress}%</span>
+            </div>
+
+            <div class="card-meta-row">
+              <div class="meta-date">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span>목표일: ${formatDisplayDate(p.targetDate)}</span>
+              </div>
+              ${isComplete ? '<span style="color: var(--success); font-weight:700;">✓ 연구 완료</span>' : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ==========================================================
+       Helper Utilities
+       ========================================================== */
+    function calculateDday(targetDateStr) {
+      if (!targetDateStr) return { text: '', badgeClass: 'dday-normal', isUrgent: false };
+      
+      const target = new Date(targetDateStr);
+      target.setHours(0, 0, 0, 0);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const diffTime = target.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 0) {
+        return { text: '🔥 D-Day (오늘 마감)', badgeClass: 'dday-urgent', isUrgent: true };
+      } else if (diffDays > 0) {
+        if (diffDays <= 7) {
+          return { text: `⚡ D-${diffDays}일 남음`, badgeClass: 'dday-urgent', isUrgent: true };
+        } else if (diffDays <= 21) {
+          return { text: `⏳ D-${diffDays}`, badgeClass: 'dday-soon', isUrgent: false };
+        } else {
+          return { text: `📅 D-${diffDays}`, badgeClass: 'dday-normal', isUrgent: false };
+        }
+      } else {
+        return { text: `⚠️ D+${Math.abs(diffDays)}일 경과`, badgeClass: 'dday-past', isUrgent: false };
+      }
+    }
+
+    function getFieldTagClass(field) {
+      if (!field) return 'tag-default';
+      if (field.includes('인공지능') || field.includes('전산')) return 'tag-ai';
+      if (field.includes('생명') || field.includes('의약')) return 'tag-bio';
+      if (field.includes('전자') || field.includes('공학')) return 'tag-eng';
+      if (field.includes('자연과학') || field.includes('기초')) return 'tag-sci';
+      if (field.includes('인문') || field.includes('경영')) return 'tag-hum';
+      return 'tag-default';
+    }
+
+    function formatDateToISO(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDisplayDate(isoString) {
+      if (!isoString) return '';
+      const parts = isoString.split('-');
+      if (parts.length === 3) {
+        return `${parts[0]}.${parts[1]}.${parts[2]}`;
+      }
+      return isoString;
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    // Run on startup
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
